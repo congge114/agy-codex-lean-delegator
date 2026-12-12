@@ -68,20 +68,26 @@ description: 仅当涉及复杂核心业务逻辑、跨多文件深度重构、�
 - 同一需求中所有确需 Codex 落地的关联改动，**合并进单份 `.agy_codex_task.md` 一次性交付**，禁止把零碎改动拆成多次连续调用。
 - 默认**禁用** `git worktree` 并行多开；仅当存在 ≥ 2 个体量极大且完全正交的核心模块，且单次上下文装不下时，才允许有限拆分。
 
+### 启动前必须先询问用户选择 Codex 模型（Ask Before Launch）
+- **未指定模型时先问用户**：在真正拉起 Codex CLI 执行前，如果用户在本轮指令中**没有明确指定**本次要使用的 Codex 模型，**必须先简短询问用户**本次希望使用哪个模型（可先参考本机 `~/.codex/config.toml` 或可用模型列表给出候选项，由用户选择具体模型 slug 或“沿用 `config.toml` 默认模型”，并可顺带确认推理档位 `low` / `medium`）。
+- **已指定则直接执行**：若用户在本轮消息里已明确说出模型，无需重复追问，直接传入 `--model <用户指定模型>` 启动。
+- **用户选择“默认”时**：省略 `--model`，沿用本机 `~/.codex/config.toml` 默认模型。
+
 ### 推荐：使用通用轻量化包装脚本（自动适配任意用户的 `config.toml`）
-在项目根目录终端执行（自动启用 `--ephemeral`、`-s workspace-write`、关闭 `memories`/`plugins`/`apps`/`browser_use` 并动态禁用本机 `~/.codex/config.toml` 中已配置的 MCP，默认 `low` 推理档位）：
+在项目根目录终端执行（自动启用 `--ephemeral`、`-s workspace-write`、关闭 `memories`/`plugins`/`apps`/`browser_use` 并动态禁用本机 `~/.codex/config.toml` 中已配置的 MCP，默认 `low` 推理档位；将 `<user-selected-model>` 替换为用户确认的模型，若用户选默认则省略 `--model`）：
 
 ```bash
 node "$HOME/.gemini/skills/codex-delegator/scripts/codex-lean-exec.mjs" \
+  --model <user-selected-model> \
   --effort low \
   --task-file .agy_codex_task.md
 ```
 
-如需显式指定模型、推理档位或保留某个文档 MCP（例如 `context7`）：
+如需同时调整推理档位或保留某个文档 MCP（例如 `context7`）：
 
 ```bash
 node "$HOME/.gemini/skills/codex-delegator/scripts/codex-lean-exec.mjs" \
-  --model <your-codex-model> \
+  --model <user-selected-model> \
   --effort medium \
   --keep-mcp context7 \
   --task-file .agy_codex_task.md
@@ -93,12 +99,13 @@ node "$HOME/.gemini/skills/codex-delegator/scripts/codex-lean-exec.mjs" \
 codex exec --ephemeral -s workspace-write \
   --disable memories --disable plugins --disable apps --disable browser_use \
   -c 'memories.use_memories=false' -c 'memories.generate_memories=false' \
+  -m <user-selected-model> \
   -c model_reasoning_effort="low" \
   "只阅读当前目录的 .agy_codex_task.md 并严格按其中的精确文件路径与改动点直接修改代码，禁止全仓扫描或读取无关文件；完成后仅运行 Verify 中的单条命令（若失败最多精准自修 1 次，仍失败立刻停止并输出错误摘要）；最终仅用 5 行以内列出改动文件与检查结果。"
 ```
 
 - **推理档位分级**：默认 `low`（主控已完成全部设计，Codex 仅做确定性代码落地）；仅高难度算法、复杂并发或深层多文件重构时上调为 `medium`；除非用户明确指定，**严禁**使用 `high` / `xhigh` / `max` / `ultra`。
-- **模型选择**：省略 `--model` 时默认遵循本机 `~/.codex/config.toml` 或 `AGY_CODEX_MODEL` 环境变量；若用户明确指定模型或档位则按需覆盖。
+- **模型选择**：**启动前默认必须先向用户确认模型**，拿到用户选择后显式传入 `--model <slug>`；仅当用户明确回复“按默认”或未指定具体 slug 时，才省略 `--model` 沿用本机 `~/.codex/config.toml` 或 `AGY_CODEX_MODEL` 配置。
 - **禁止高频轮询**：执行 Codex 时直接等待进程退出或依赖系统异步完成通知，**严禁**写循环高频轮询终端/日志状态。
 
 ---

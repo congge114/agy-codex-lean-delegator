@@ -55,6 +55,7 @@ Call these 3 tools directly with `call_mcp_tool`:
 
 - **Direct-API target**: `<providerId>::<model>` across the 4 Direct-API protocols (`openai`, `openai-responses`, `anthropic`, `gemini`).
 - **Native OpenAI Codex targets**:
+  - **Ask before launching**: if the user did not explicitly name a Codex model in the current turn, check available models via `external_list_workers` (if needed) and **ask the user which Codex model to use** before calling `external_worker_run` / `external_ask` (offering their local catalog slugs or `codex::default` from `~/.codex/config.toml`). Skip asking if the user already specified a model.
   - `codex::default` uses the user's local Codex default model from `~/.codex/config.toml`.
   - `codex::<exact_slug>` targets a specific Codex model. Always preserve the **exact case-sensitive slug** returned by `external_list_workers`.
   - Pass `reasoningEffort` only with an effort value listed in that model's `supportedReasoningEfforts` (`low` by default for lean execution; omit to inherit configured `externalCodexEffort` or lean `low` default).
