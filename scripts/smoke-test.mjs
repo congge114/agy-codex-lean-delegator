@@ -88,7 +88,7 @@ try {
 
   const inst1 = installAll({ home: sandboxHome });
   assert.equal(inst1.ok, true);
-  assert.match(readFileSync(prevSkillPath, 'utf8'), /High-AGY \/ Low-Codex SOP/);
+  assert.match(readFileSync(prevSkillPath, 'utf8'), /Balanced Lean Delegation SOP/);
   assert.match(readFileSync(prevAgentsPath, 'utf8'), /Lean Worker Mode/);
 
   // Re-running install must not clobber original backup

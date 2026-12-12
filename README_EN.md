@@ -2,9 +2,9 @@
 
 **English** | [简体中文](README.md)
 
-A **High-Parent / Low-Codex** delegation kit for **Antigravity + local OpenAI Codex CLI** workflows.
+A **balanced, low-overhead** delegation kit for **Antigravity + local OpenAI Codex CLI** workflows.
 
-Goal: **shift planning, codebase research, architecture, routine edits, and review onto the parent Antigravity agent, while dramatically reducing Codex call frequency, input context size, and token spend.**
+Goal: **divide work rationally by each agent's strengths while eliminating Codex's hidden startup bloat, vague repo scanning, fragmented calls, and unbounded retries.** Antigravity leads planning, context discovery, tiny quick tweaks, and final review; Codex handles substantive feature coding, multi-file refactors, core logic, algorithms, and test suites through a compact Task Brief, interactive model confirmation before launch, and lean runtime flags.
 
 ---
 
@@ -12,11 +12,11 @@ Goal: **shift planning, codebase research, architecture, routine edits, and revi
 
 | Issue | Typical Default Setup | This Kit |
 | --- | --- | --- |
-| **Over-broad routing** | Delegates routine coding, config edits, types, utilities, unit tests, repo exploration, and reviews to Codex | Parent handles all discovery, architecture, contracts, edge cases, configs/types/utilities/boilerplate/docs/small fixes, and reviews; Codex is strictly gated to complex core logic, deep multi-file refactors (`>= 4` coupled modules), or hard algorithms |
+| **Unstructured handoffs** | Sends vague discovery or tiny micro-tweaks to Codex, forcing full-repo scanning | Balanced strengths-based division: Antigravity handles discovery, contracts, tiny `<= 30`-line tweaks, and final review; Codex handles substantive feature coding, multi-file edits/refactors, core logic, algorithms, and test suites |
 | **Bloated or vague briefs** | Either too vague (forcing Codex to scan the whole repo) or dumps long chain-of-thought and chat history | Fixed 6-section Task Brief (`<= 150` lines) with exact file/line anchors, finalized contracts, 5–20 line snippets, and 1 narrow verify command |
 | **Hidden startup bloat** | `codex exec` loads `memories`, `plugins`, `apps`, `browser_use`, and all configured MCP servers from `config.toml` before reading the task | Zero-dependency `codex-lean-exec.mjs` launcher dynamically inspects `$CODEX_HOME/config.toml`, disables only MCP servers that actually exist, turns off background features, and enables `--ephemeral` |
-| **High reasoning effort & stale flags** | Hardcodes `model_reasoning_effort="medium"` and legacy `--full-auto` (rejected by newer Codex CLI) | Defaults to `low` effort (escalate to `medium` only for hard algorithms/deep refactors) and uses `-s workspace-write` |
-| **Fragmented calls & unbounded retries** | Encourages `git worktree` fan-out and re-invoking Codex on minor review tweaks | Single batched call per requirement; parent fixes `<= 30`-line deviations locally; hard retry cap of `1` |
+| **Opaque model/effort & stale flags** | Silently locks an expensive model/effort and passes legacy `--full-auto` (rejected by newer Codex CLI) | Asks which Codex model to use before launching (unless already specified), matches `low`/`medium` effort to complexity, and uses `-s workspace-write` |
+| **Fragmented calls & unbounded retries** | Splits tiny changes across multiple calls and re-invokes Codex on minor review tweaks | Single batched call per requirement; parent fixes `<= 30`-line deviations locally; hard retry cap of `1` |
 | **Aggressive polling/retries (`agy-powertools`)** | `250ms` disk/abort/rollout polling, 2 turn retries, 12–32 step caps | Optional reversible patcher widens polling 6–8x, caps turn retries at `1` and Direct-API steps at `8/16`, defaults Codex effort to `low`, and syncs `.agy-install.json` SHA-256 |
 
 ---
@@ -25,11 +25,11 @@ Goal: **shift planning, codebase research, architecture, routine edits, and revi
 
 ```text
 .
-├── skills/codex-delegator/SKILL.md            # Antigravity delegation skill (strict gate + compact brief + batch/retry caps)
+├── skills/codex-delegator/SKILL.md            # Antigravity delegation skill (balanced division + ask-model + compact brief + batch/retry caps)
 ├── codex/AGENTS.md                            # Codex Lean Worker Mode global discipline
 ├── bin/codex-lean-exec.mjs                    # Portable, zero-dependency low-overhead `codex exec` launcher
 ├── patches/agy-powertools/
-│   ├── external-subagent.SKILL.md             # Lean `external-subagent` skill template
+│   ├── external-subagent.SKILL.md             # Balanced lean `external-subagent` skill template
 │   ├── apply-powertools-patch.mjs             # Reversible, checksum-safe patcher for local `agy-powertools`
 │   └── README.md                              # Patch reference & MIT upstream attribution
 └── scripts/

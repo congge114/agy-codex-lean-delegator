@@ -1,40 +1,39 @@
 ---
 name: external-subagent
-description: Delegate ONLY complex core business logic, deep multi-file refactors (>=4 tightly coupled core files), or high-difficulty algorithm/concurrency implementation to the user's configured Direct-API model or Native OpenAI Codex engine via agy-powertools_external MCP. Keep exploration, planning, types, configs, utilities, boilerplate, docs, reviews, and small fixes on the parent agent.
+description: Balanced, low-overhead delegation from Antigravity to the user's configured Direct-API model or Native OpenAI Codex engine via agy-powertools_external MCP. Delegate substantive feature coding, multi-file edits/refactors, core business logic, algorithms/concurrency, test suites, or user-requested Codex tasks; keep broad discovery, planning, tiny quick tweaks, and final review on the parent agent.
 ---
 
-# External Subagent Delegation (High-Parent / Low-Codex Zero-Hook MCP)
+# External Subagent Delegation (Balanced Lean Zero-Hook MCP)
 
-Use this skill ONLY when a task genuinely meets the strict delegation gate below for `agy-powertools_external` (`子智能体 (Powertools)`). Maximize parent-agent reasoning/work share and minimize external/Codex call frequency, context size, and token spend.
+Use `agy-powertools_external` (`子智能体 (Powertools)`) with **rational, strengths-based division of labor** — do not artificially force the parent agent to hoard all coding, while keeping calls batched, briefs compact, runtime flags lean, and retries strictly bounded.
 
-## 1. Strict Division of Labor (Parent-First Gate)
+## 1. Balanced Division of Labor
 
-- **Keep on the parent agent (DO NOT delegate to Codex / external workers)**:
-  - All upfront and closing work: requirement breakdown, codebase exploration, searching, reading files, architecture design, exact file/line localization, interface/type/data-structure design, edge-case derivation, code review (`git diff`), full test regression, and final summaries.
-  - All routine or bounded edits: config files (JSON/YAML/TOML/env/build), type definitions, simple utility functions, CRUD/glue/boilerplate code, docs/comments/README, small bug fixes, narrow unit tests, and single-file or <= ~150-line clear changes.
-  - Small post-delegation fixups (<= 30 lines, missing imports, minor type/edge-case tweaks): fix locally on the parent agent instead of calling the worker again.
+- **Best handled directly on the parent agent**:
+  - Upfront and closing orchestration: requirement breakdown, broad codebase/doc exploration, architecture design, finalized contracts/interfaces, code review (`git diff`), integration regression checks, and concise user summaries.
+  - Tiny or immediate edits: quick typos, minor config/doc tweaks, trivial fixes (`<= ~30` lines), or small post-delegation polish (`<= 30` lines, missing imports, minor lint/type tweaks).
   - Browser automation, `search_web`, and third-party MCP servers or external SaaS integrations.
-- **Delegate to `agy-powertools_external` ONLY when at least one holds**:
-  1. Complex core business logic (multi-state machines, deep domain rule engines, intricate transactional orchestration).
-  2. Deep multi-file refactor (>= 4 tightly coupled core modules requiring substantial logic rewrites, not mechanical renames).
-  3. High-difficulty algorithms, concurrency/locking, binary protocols, or performance-critical numerical code.
-  4. The user explicitly asks to delegate to Codex / an external worker (the parent agent must still finish 100% of research, file localization, and contract design first).
+- **Well-suited to delegate via `agy-powertools_external`**:
+  1. Substantive feature implementation and multi-file edits once target files and contracts are clear.
+  2. Core business logic and multi-module refactors (state machines, domain rule engines, transactional flows).
+  3. Algorithms, concurrency/locking, systems code, and unit/integration test suites.
+  4. Tasks where the user explicitly asks to delegate to Codex / an external worker (the parent agent still prepares a clear, localized Task Brief first).
 
 ## 2. Compact Task Brief & Batching Rules (Mandatory Before Calling)
 
-- **Never pass** parent chain-of-thought, conversation history, background stories, rejected alternatives, or full file dumps.
+- **Avoid bloat**: never pass parent chain-of-thought, conversation history, background stories, rejected alternatives, or full file dumps.
 - **Task Brief budget**: <= ~150 lines / ~1500 tokens containing ONLY:
   1. `Goal`: 1–3 concise acceptance bullets.
-  2. `Target Files & Exact Edits`: exact relative paths + line/function anchors + deterministic change instructions.
-  3. `Contracts & Edge Cases`: finalized signatures, I/O types, and edge/error rules already derived by the parent.
+  2. `Target Files & Exact Edits`: exact relative paths + line/function anchors + clear change instructions.
+  3. `Contracts & Edge Cases`: finalized signatures, I/O types, and key edge/error rules.
   4. `Anchor Snippets`: minimal 5–20 line local snippets around edit points so the worker does not scan the repo.
   5. `Do Not Touch`: out-of-scope modules/interfaces.
   6. `Verify`: 1 narrow verification command (single test file or syntax/type check; never full-repo heavy suites), with an instruction to attempt at most 1 self-fix before stopping and reporting errors in 3–6 lines.
-- **Batch into a single call**: combine all related heavy edits for a task into ONE `external_worker_run` call. Do not split small changes across multiple calls or fan out parallel workers unless slices are genuinely massive and strictly orthogonal.
+- **Batch into a single call**: combine all related edits for a task into ONE `external_worker_run` call rather than splitting small changes across multiple fragmented calls.
 - **Lean Codex defaults & retry cap**:
-  - Prefer `ephemeral: true` and `reasoningEffort: "low"` for Codex (escalate to `"medium"` only for truly complex algorithms or deep refactors; never use `high`/`xhigh`/`max`/`ultra` unless explicitly requested by the user).
-  - Avoid multi-turn `sessionId` follow-ups unless strictly needed (replaying thread history multiplies input tokens).
-  - Cap re-delegation retries at **<= 1** (and only for major core-logic drift, using a minimal delta brief). Fix minor issues directly on the parent agent.
+  - Prefer `ephemeral: true`; use `reasoningEffort: "low"` for well-specified feature edits and `"medium"` for complex core logic, algorithms, or deep refactors (reserve `high`/`xhigh`/`max` for explicit user requests).
+  - Avoid unnecessary multi-turn `sessionId` follow-ups when a single batched brief suffices.
+  - Cap re-delegation retries at **<= 1** (using a minimal delta brief for substantial drift). Fix minor `<= 30`-line polish directly on the parent agent.
 
 ## 3. Available MCP Tools (`agy-powertools_external`)
 
@@ -44,7 +43,7 @@ Call these 3 tools directly with `call_mcp_tool`:
    - Checks whether external subagents are enabled (`enabled: true/false`), inspects the user's configured default target and permission ceiling, reports local OpenAI Codex availability plus its dynamic `codex.models` catalog (with exact case-sensitive slugs and per-model `supportedReasoningEfforts`), lists Direct-API providers, and returns live `activeWorkers` and `recentWorkers`.
    - Optional argument: `forceCodexCatalog` (boolean, bypasses cache).
 2. `external_ask`
-   - Reserved for rare, high-stakes single-turn second opinions only (do not use for routine Q&A, code explanations, or standard reviews).
+   - Fast single-turn second-opinion or targeted review calls (avoid dumping long transcripts).
    - Arguments: `prompt` (required), plus optional `target`, `systemPrompt`, `reasoningEffort`, `serviceTier`, `images`, `ephemeral` (defaults to `true` for Codex), `timeoutMs`.
 3. `external_worker_run`
    - Autonomous workspace subagent with background execution, live session persistence, diff tracking, and context/speed telemetry.
@@ -58,7 +57,7 @@ Call these 3 tools directly with `call_mcp_tool`:
   - **Ask before launching**: if the user did not explicitly name a Codex model in the current turn, check available models via `external_list_workers` (if needed) and **ask the user which Codex model to use** before calling `external_worker_run` / `external_ask` (offering their local catalog slugs or `codex::default` from `~/.codex/config.toml`). Skip asking if the user already specified a model.
   - `codex::default` uses the user's local Codex default model from `~/.codex/config.toml`.
   - `codex::<exact_slug>` targets a specific Codex model. Always preserve the **exact case-sensitive slug** returned by `external_list_workers`.
-  - Pass `reasoningEffort` only with an effort value listed in that model's `supportedReasoningEfforts` (`low` by default for lean execution; omit to inherit configured `externalCodexEffort` or lean `low` default).
+  - Pass `reasoningEffort` only with an effort value listed in that model's `supportedReasoningEfforts` (`low` by default, `medium` for complex tasks).
   - Pass `serviceTier` only when explicitly overriding the Codex speed tier.
 
 ## 5. Long-Running Tasks and Low-Frequency Wait

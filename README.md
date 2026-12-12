@@ -2,21 +2,21 @@
 
 [English](README_EN.md) | **简体中文**
 
-面向 **Antigravity + 本地 Codex CLI** 协作工作流的低消耗精准委派方案（**High-AGY / Low-Codex**）。
+面向 **Antigravity + 本地 Codex CLI** 协作工作流的低消耗合理分工委派方案（**Balanced Lean Delegation**）。
 
-核心目标：**最大化提高主控 Agent（Antigravity）的推理与常规开发占比，显著压低 Codex 的调用频次、单次上下文体积和 Token 消耗**，同时保留 Codex 在复杂核心逻辑、深层多文件重构与高难算法场景下的强项。
+核心目标：**按 Antigravity 与 Codex 各自擅长合理分工，同时显著砍掉 Codex 的隐藏上下文膨胀、碎片化调用与无意义重试**——主控做好需求分析、代码库定位、架构/契约梳理、极小随手改动与 Diff 验收；实质性功能开发、多文件重构、核心逻辑、算法/并发与测试套件自然交由 Codex，通过极简任务单、启动前询问模型和轻量化启动器高效落地。
 
 ---
 
-## 为什么原有委派配置会让 Codex 消耗飙升？
+## 为什么默认委派配置会让 Codex 消耗飙升？
 
 | 痛点 | 常见默认配置问题 | 本方案优化 |
 | --- | --- | --- |
-| **路由过宽** | 把普通写代码、改配置、写类型、写工具函数、写单测、全仓检索甚至代码审查都委派给 Codex | 主控留存全部检索、架构/接口设计、边界推导、配置/类型/工具/样板/文档/小修与审查；仅 3 类重任务准入 Codex |
-| **任务单过粗或冗余** | 要么规划太粗迫使 Codex 自行全仓 `rg`/读整文件；要么透传长思维链与历史对话 | 固定 6 段极简 Task Brief（硬预算 ≤ 150 行），仅传精确路径、行号锚点、定稿契约与 5–20 行片段 |
+| **分工失衡 / 摸索浪费** | 要么把模糊探索、零星微调都丢给 Codex 扫全仓，要么反复在两端来回传话 | 按专长合理分工：主控负责检索定位、架构契约、≤ 30 行小修与 Diff 验收；中大型功能开发、重构、核心逻辑、算法与单测自然交给 Codex |
+| **任务单过粗或冗余** | 要么规划太粗迫使 Codex 自行全仓 `rg`/读整文件；要么透传长思维链与历史对话 | 固定 6 段极简 Task Brief（预算 ≤ 150 行），仅传精确路径、行号锚点、定稿契约与 5–20 行片段 |
 | **隐式上下文膨胀** | `codex exec` 默认加载 `memories`、`plugins`、`apps`、`browser_use` 及本机 `config.toml` 里的所有 MCP server，未读任务单前就注入海量工具 schema | 提供零依赖启动器 `codex-lean-exec.mjs`，动态探测本机 `config.toml` 并仅禁用实际存在的 MCP，同时关闭无关内置功能与会话落盘（`--ephemeral`） |
-| **推理档位偏高 / 旧参数报错** | 写死 `model_reasoning_effort="medium"`，且旧参数 `--full-auto` 在新版 Codex CLI 已失效 | 主控已做完重推理，默认 `low` 档位（高难算法/深重构按需升 `medium`），统一改用 `-s workspace-write` |
-| **调用碎裂与无限重试** | 鼓励 `git worktree` 并行多开；审查有小瑕疵就反复重开 Codex | 同需求强制单次批处理；≤ 30 行小偏差主控直接修尾；核心逻辑跑偏重试硬上限 = 1 次 |
+| **模型与档位不透明 / 旧参数报错** | 写死推理档位、静默选用昂贵模型，且旧参数 `--full-auto` 在新版 Codex CLI 已失效 | 启动前先询问用户选择 Codex 模型（本轮已指定则直接执行）；按复杂度在 `low`/`medium` 间选择档位，统一改用 `-s workspace-write` |
+| **调用碎裂与无限重试** | 零碎改动多次拉起或盲目 `git worktree` 多开；审查有小瑕疵就反复重开 Codex | 同需求单次批处理；≤ 30 行小偏差主控顺手本地修尾；核心逻辑跑偏重试硬上限 = 1 次 |
 | **轮询与重试偏密（Powertools）** | `agy-powertools` 外部子智能体默认 250ms 轮询、2 次自动重试、12–32 步上限 | 提供可选可回滚补丁：轮询放宽 6–8x、重试上限降为 1、步数上限收敛为 8/16、同步 `.agy-install.json` 校验值 |
 
 ---
@@ -25,7 +25,7 @@
 
 ```text
 .
-├── skills/codex-delegator/SKILL.md            # Antigravity 主委派 Skill（路由门禁 + 极简任务单 + 批处理与重试上限）
+├── skills/codex-delegator/SKILL.md            # Antigravity 主委派 Skill（合理分工 + 启动前问模型 + 极简任务单 + 批处理与重试上限）
 ├── codex/AGENTS.md                            # Codex 侧 Lean Worker Mode 全局执行纪律
 ├── bin/codex-lean-exec.mjs                    # 零依赖轻量化 Codex 启动器（动态探测本机 config.toml MCP，跨机器安全）
 ├── patches/agy-powertools/
@@ -79,7 +79,7 @@ node scripts/install.mjs --with-powertools
 node "$HOME/.gemini/skills/codex-delegator/scripts/codex-lean-exec.mjs" \
   --task-file .agy_codex_task.md
 
-# 高难度算法/深层重构：显式升档 medium 并指定模型
+# 核心复杂逻辑/深层重构：显式升档 medium 并指定模型
 node "$HOME/.gemini/skills/codex-delegator/scripts/codex-lean-exec.mjs" \
   --model gpt-6.2-sol \
   --effort medium \
@@ -95,7 +95,7 @@ node "$HOME/.gemini/skills/codex-delegator/scripts/codex-lean-exec.mjs" --dry-ru
 ```
 
 支持的环境变量：
-- `AGY_CODEX_MODEL`：默认 Codex 模型 slug（未设置时沿用 `~/.codex/config.toml`）
+- `AGY_CODEX_MODEL`：可选默认 Codex 模型 slug（未设置时沿用 `~/.codex/config.toml`）
 - `AGY_CODEX_EFFORT`：默认推理档位（默认 `low`）
 - `AGY_CODEX_FULL_RUNTIME=1`：临时恢复 Codex 完整插件/记忆/MCP 运行环境
 
@@ -113,7 +113,7 @@ node scripts/uninstall.mjs
 node patches/agy-powertools/apply-powertools-patch.mjs --rollback
 ```
 
-恢复后重启 Antigravity 即可切回默认分工。
+恢复后重启 Antigravity 即可切回默认配置。
 
 ---
 
